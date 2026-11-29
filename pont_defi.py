@@ -128,8 +128,14 @@ async def principal():
                         continue
 
                     maintenant = time.monotonic()
-                    bouge = derniere_distance is None or abs(distance - derniere_distance) >= 5
-                    if maintenant - dernier_envoi < args.interval and not bouge:
+                    # une mesure par intervalle, point. On n'anticipe que dans
+                    # deux cas : le tout premier envoi, et un saut de distance
+                    # anormal (reprise après une coupure), pour ne pas perdre
+                    # de kilomètres.
+                    premier = derniere_distance is None
+                    saut = (derniere_distance is not None
+                            and abs(distance - derniere_distance) >= 500)
+                    if not premier and not saut and maintenant - dernier_envoi < args.interval:
                         continue
                     dernier_envoi = maintenant
                     derniere_distance = distance
