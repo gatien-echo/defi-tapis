@@ -216,7 +216,11 @@ class Handler(BaseHTTPRequestHandler):
             entrees = [e for e in etat["entries"] if abs(e["t"] - point["t"]) > 0.00005]
             entrees.append(point)
             entrees.sort(key=lambda e: e["t"])
-            etat["entries"] = entrees[-MAX_POINTS:]
+            # au-delà de la limite, on garde un point sur deux : la courbe reste
+            # fidèle, alors qu'une troncature effacerait le début du défi
+            while len(entrees) > MAX_POINTS:
+                entrees = entrees[::2] + ([entrees[-1]] if len(entrees) % 2 else [])
+            etat["entries"] = entrees
             sauver()
             nombre = len(etat["entries"])
         self._json(200, {"ok": True, "n": nombre, "point": point, "updated": etat["updated"]})

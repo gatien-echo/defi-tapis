@@ -12,7 +12,7 @@ Utilisation :
 Options utiles :
     --depart 2026-11-29T18:00   heure de départ du défi (mémorisée si absente)
     --record 843.94             record à battre, en km
-    --interval 10               secondes entre deux envois
+    --interval 60               secondes entre deux envois
     --ws ws://127.0.0.1:8899    adresse du script local
 """
 
@@ -76,8 +76,8 @@ async def principal():
                         help="jeton de publication (ou variable DEFI_TOKEN)")
     parser.add_argument("--depart", help="heure de départ ISO, ex 2026-11-29T18:00")
     parser.add_argument("--record", type=float, default=843.94, help="record à battre, en km")
-    parser.add_argument("--interval", type=float, default=10.0,
-                        help="secondes entre deux envois (défaut 10)")
+    parser.add_argument("--interval", type=float, default=60.0,
+                        help="secondes entre deux envois (défaut 60 ; 30 accepte un défi de 7 jours)")
     parser.add_argument("--ws", default="ws://127.0.0.1:8899", help="WebSocket du script local")
     args = parser.parse_args()
 
