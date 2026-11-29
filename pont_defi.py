@@ -53,17 +53,26 @@ def envoyer(url, token, charge, timeout=10):
         url.rstrip("/") + "/api/mesure",
         data=donnees,
         method="POST",
-        headers={"Content-Type": "application/json", "X-Token": token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": token,
+            # Cloudflare bloque la signature par défaut de Python (erreur 1010)
+            "User-Agent": "pont-defi/1.0",
+        },
     )
     try:
         with urllib.request.urlopen(requete, timeout=timeout) as r:
             reponse = json.loads(r.read().decode("utf-8"))
             return bool(reponse.get("ok")), f"{reponse.get('n', '?')} points"
     except urllib.error.HTTPError as exc:
+        corps = exc.read().decode("utf-8", "replace")
         try:
-            detail = json.loads(exc.read().decode("utf-8")).get("erreur", "")
+            detail = json.loads(corps).get("erreur", "")
         except Exception:
-            detail = ""
+            detail = corps.strip()[:80]
+        if "1010" in corps:
+            detail = ("bloqué par Cloudflare (signature du client) — "
+                      "vérifie que tu utilises la dernière version du pont")
         return False, f"HTTP {exc.code} {detail}".strip()
     except Exception as exc:
         return False, f"{type(exc).__name__} : {exc}"
